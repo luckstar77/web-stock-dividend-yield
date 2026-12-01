@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
+import { ReactElement } from 'react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { routes } from '../app/routes';
@@ -18,6 +19,33 @@ export function renderRoute(path: string) {
         </ThemeProvider>,
     );
     return { ...result, router };
+}
+
+/** Renders a component on its own, with the theme it needs. */
+export function renderWithTheme(element: ReactElement) {
+    return render(<ThemeProvider theme={theme}>{element}</ThemeProvider>);
+}
+
+type ScreenKind = 'phone' | 'desktop';
+
+const SCREEN_QUERIES: Record<ScreenKind, RegExp> = {
+    // MUI asks `(max-width:599.95px)` for "below sm".
+    phone: /max-width/,
+    desktop: /hover:\s*hover|pointer:\s*fine/,
+};
+
+/** jsdom has no layout and no matchMedia; this answers media queries like a phone or a mouse-driven screen. */
+export function mockScreen(kind: ScreenKind) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: SCREEN_QUERIES[kind].test(query),
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+    }));
 }
 
 interface MockRoute {

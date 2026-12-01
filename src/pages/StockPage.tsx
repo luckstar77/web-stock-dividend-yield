@@ -1,3 +1,4 @@
+import WifiOffOutlined from '@mui/icons-material/WifiOffOutlined';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -34,6 +35,13 @@ function LoadingState() {
     );
 }
 
+/** Without a connection the query waits and resumes by itself; say so, instead of a skeleton that never ends. */
+function OfflineState() {
+    return (
+        <Alert severity="warning" icon={<WifiOffOutlined />}>目前沒有網路連線，恢復連線後會自動載入。</Alert>
+    );
+}
+
 function NotFoundState({ keyword }: { keyword: string }) {
     return (
         <Stack spacing={2} sx={{ alignItems: 'center', textAlign: 'center', py: 6 }}>
@@ -53,7 +61,7 @@ export default function StockPage() {
     const { stockId = '' } = useParams();
     const keyword = stockId.trim();
     const navigate = useNavigate();
-    const { data: stock, isPending, isError, error, refetch, isFetching } = useStockDividends(keyword);
+    const { data: stock, isPending, isPaused, isError, error, refetch, isFetching } = useStockDividends(keyword);
     const { addRecent } = useRecentStocks();
 
     useDocumentTitle(stock ? `${stock.idString} ${stock.name} 填權息、殖利率` : keyword);
@@ -66,7 +74,7 @@ export default function StockPage() {
     }, [stock, keyword, addRecent, navigate]);
 
     let content;
-    if(isPending) content = <LoadingState />;
+    if(isPending) content = isPaused ? <OfflineState /> : <LoadingState />;
     else if(isError) {
         content = (
             <Alert

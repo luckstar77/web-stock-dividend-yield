@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStockList } from '../test/fixtures';
-import { mockFetch, ok, renderRoute } from '../test/render';
+import { SEARCH_LABEL } from '../features/stocks/components/StockSearch';
+import { mockFetch, mockScreen, ok, renderRoute } from '../test/render';
 
 beforeEach(() => {
     window.localStorage.clear();
@@ -57,5 +58,29 @@ describe('HomePage', () => {
 
         await user.click(screen.getByRole('button', { name: '清除' }));
         expect(screen.getAllByRole('link', { name: '2412 中華電' })).toHaveLength(1);
+    });
+
+    it('keeps the whole field for typing: no room is held for a clear icon it does not show', async () => {
+        const user = userEvent.setup();
+        renderRoute('/');
+
+        await user.type(await screen.findByRole('combobox', { name: '搜尋股票' }), '2330');
+
+        expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+        // MUI pads the input for the clear icon through this class, which pushed the 查詢 button aside.
+        expect(document.querySelector('.MuiAutocomplete-hasClearIcon')).toBeNull();
+    });
+
+    it('shows a placeholder that fits a phone screen', async () => {
+        mockScreen('phone');
+        renderRoute('/');
+
+        expect(await screen.findByPlaceholderText('搜尋代號或名稱')).toBeInTheDocument();
+    });
+
+    it('shows the placeholder with examples on a wider screen', async () => {
+        renderRoute('/');
+
+        expect(await screen.findByPlaceholderText(SEARCH_LABEL)).toBeInTheDocument();
     });
 });
