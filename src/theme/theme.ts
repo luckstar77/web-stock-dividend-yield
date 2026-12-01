@@ -2,6 +2,8 @@ import { createTheme } from '@mui/material/styles';
 
 const FONT_FAMILY = '"Noto Sans TC", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif';
 const BORDER_RADIUS = 12;
+const COARSE_POINTER = '@media (pointer: coarse)';
+const TOUCH_CHIP_HEIGHT = 40;
 
 /**
  * Indigo for the brand (the earlier site used #556cd6) and teal for "filled".
@@ -53,7 +55,11 @@ const theme = createTheme({
         },
         MuiChip: {
             styleOverrides: {
-                root: { fontWeight: 500 },
+                root: {
+                    fontWeight: 500,
+                    // A 32px chip is a small target for a finger.
+                    [COARSE_POINTER]: { '&.MuiChip-clickable': { height: TOUCH_CHIP_HEIGHT, borderRadius: TOUCH_CHIP_HEIGHT / 2 } },
+                },
             },
         },
         MuiTableCell: {

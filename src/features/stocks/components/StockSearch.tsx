@@ -3,8 +3,10 @@ import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
+import { Theme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { StockOption } from '../../../api/types';
@@ -25,6 +27,8 @@ export default function StockSearch({ size = 'medium', autoFocus = false }: Stoc
     const options = data?.list ?? [];
     const [inputValue, setInputValue] = useState('');
     const isLarge = size === 'medium';
+    // The examples in the long placeholder are cut off on a phone.
+    const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
 
     const goTo = (keyword: string) => {
         if(keyword === '') return;
@@ -38,8 +42,10 @@ export default function StockSearch({ size = 'medium', autoFocus = false }: Stoc
     };
 
     return (
-        <Autocomplete<StockOption, false, false, true>
+        <Autocomplete<StockOption, false, boolean, true>
             freeSolo
+            // The large box ends with the 查詢 button, not a clear icon, so no room is held for one.
+            disableClearable={isLarge}
             options={options}
             value={null}
             inputValue={inputValue}
@@ -67,7 +73,7 @@ export default function StockSearch({ size = 'medium', autoFocus = false }: Stoc
             renderInput={(params) => (
                 <TextField
                     {...params}
-                    placeholder={isLarge ? SEARCH_LABEL : COMPACT_SEARCH_LABEL}
+                    placeholder={isLarge && !isPhone ? SEARCH_LABEL : COMPACT_SEARCH_LABEL}
                     autoFocus={autoFocus}
                     slotProps={{
                         ...params.slotProps,

@@ -32,7 +32,10 @@ export default function AppHeader() {
                     <Box
                         component={RouterLink}
                         to="/"
-                        sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary', textDecoration: 'none', flexShrink: 0 }}
+                        // The site name is hidden next to the search box on a phone, so the link is named here.
+                        aria-label={`${SITE_NAME}首頁`}
+                        // The padding makes the 32px logo a 44px touch target; the margin keeps the layout as it was.
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary', textDecoration: 'none', flexShrink: 0, p: 0.75, m: -0.75 }}
                     >
                         <img src="/stock_icon.png" alt="" width={LOGO_SIZE} height={LOGO_SIZE} />
                         <Typography variant="h6" component="span" sx={{ display: { xs: showSearch ? 'none' : 'block', sm: 'block' } }}>

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStockDividends, createStockList } from '../test/fixtures';
@@ -15,6 +16,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    onlineManager.setOnline(true);
 });
 
 describe('StockPage', () => {
@@ -105,5 +107,32 @@ describe('StockPage', () => {
         await user.click(screen.getByRole('button', { name: '重試' }));
         const dividendCalls = fetchMock.mock.calls.filter(([input]) => String(input).includes('/v1/stocks/dividends'));
         expect(dividendCalls).toHaveLength(2);
+    });
+
+    it('says when the connection is lost instead of loading forever, and loads once it is back', async () => {
+        mockFetch([
+            { path: '/v1/stocks', body: ok(createStockList()) },
+            { path: '/v1/stocks/dividends', body: ok(createStockDividends()) },
+        ]);
+        onlineManager.setOnline(false);
+
+        renderRoute('/stock/2330');
+        expect(await screen.findByText('目前沒有網路連線，恢復連線後會自動載入。')).toBeInTheDocument();
+
+        onlineManager.setOnline(true);
+        expect(await screen.findByRole('heading', { level: 1, name: /2330\s*台積電/ })).toBeInTheDocument();
+        expect(screen.queryByText('目前沒有網路連線，恢復連線後會自動載入。')).not.toBeInTheDocument();
+    });
+
+    it('names the logo link, whose site name is hidden next to the search box on a phone', async () => {
+        mockFetch([
+            { path: '/v1/stocks', body: ok(createStockList()) },
+            { path: '/v1/stocks/dividends', body: ok(createStockDividends()) },
+        ]);
+
+        renderRoute('/stock/2330');
+        await screen.findByRole('heading', { level: 1, name: /台積電/ });
+
+        expect(screen.getByRole('link', { name: '權息通首頁' })).toHaveAttribute('href', '/');
     });
 });

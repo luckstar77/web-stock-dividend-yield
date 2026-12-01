@@ -13,6 +13,10 @@
   - 歷年除權息明細表：預設最近 10 年，可展開每一次除權息的除權息前收盤價、填權息日與填息天數
   - 統計方式說明
 - 深色模式（預設跟隨系統），手機、平板、電腦都適用。
+- 手機版：
+  - 明細表可左右捲動，年度欄固定；展開年度後，每次除權息改成直式清單並固定在可視範圍內，不用橫向捲動就看得到填息天數。
+  - 手機、平板不下載 Noto Sans TC 網路字型（樣式表約 100 KB、字型檔每頁約 700 KB），直接用系統內建的繁體中文字型；用滑鼠操作的裝置才載入，且不阻擋首次繪製。
+  - 斷線時顯示「目前沒有網路連線」，恢復連線後自動載入；頁面程式載入失敗時提供重新整理。
 
 ## 技術架構
 - Vite + React 19 + TypeScript
@@ -31,7 +35,7 @@ src/
     components/         搜尋框、摘要卡片、圖表、明細表…
     hooks/              useStockList、useStockDividends、useRecentStocks
     search.ts           搜尋排序與關鍵字解析
-  pages/                HomePage、StockPage、NotFoundPage
+  pages/                HomePage、StockPage、NotFoundPage、RouteErrorPage
   theme/                MUI 主題
   utils/                數字／日期格式、document title
   test/                 測試用的 fixture 與 render helper

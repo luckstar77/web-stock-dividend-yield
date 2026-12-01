@@ -34,9 +34,23 @@
         <link rel="apple-touch-icon" href="/logo192.png" />
         <link rel="manifest" href="/manifest.json" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+        <script data-purpose="web-font">
+            // Phones and tablets already have a Traditional Chinese font (PingFang TC, Noto Sans CJK TC), so the
+            // Noto Sans TC web font (100 KB of CSS, then about 700 KB of font files per page) is fetched only on
+            // mouse-driven screens. It is added by script so that it never blocks the first paint.
+            (function () {
+                if(!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                function addLink(rel, href, isCrossOrigin) {
+                    var link = document.createElement('link');
+                    link.rel = rel;
+                    link.href = href;
+                    if(isCrossOrigin) link.crossOrigin = 'anonymous';
+                    document.head.appendChild(link);
+                }
+                addLink('preconnect', 'https://fonts.gstatic.com', true);
+                addLink('stylesheet', 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap', false);
+            })();
+        </script>
     </head>
     <body>
         <noscript>請啟用 JavaScript 以使用權息通。</noscript>
